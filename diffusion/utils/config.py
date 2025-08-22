@@ -86,6 +86,8 @@ class ModelConfig(BaseConfig):
     ladd_multi_scale: bool = True
     head_block_ids: Optional[List[int]] = None
     extra: Any = None
+    apply_esd_weights: bool = False
+    esd_weights_path: Optional[str] = None
 
 
 @dataclass

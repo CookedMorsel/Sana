@@ -58,6 +58,7 @@ from diffusion.utils.logger import LogBuffer, get_root_logger
 from diffusion.utils.lr_scheduler import build_lr_scheduler
 from diffusion.utils.misc import DebugUnderflowOverflow, init_random_seed, set_random_seed
 from diffusion.utils.optimizer import auto_scale_lr, build_optimizer
+from diffusion.model.esd_apply import apply_esd_to_teacher
 from tools.download import find_model
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
@@ -1198,6 +1199,11 @@ def main(cfg: SanaConfig) -> None:
         use_fp32_attention=False,
         **teacher_model_kwargs,
     ).eval()
+
+    # Apply ESD to the teacher if requested
+    if config.model.apply_esd_weights:
+        assert config.model.esd_weights_path is not None
+        apply_esd_to_teacher(pretrained_model, esd_weights_path=config.model.esd_weights_path)
 
     # 3. build discriminator
     disc = SanaMSCMDiscriminator(
